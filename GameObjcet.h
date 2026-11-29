@@ -10,7 +10,7 @@ class GameObject
 private:
 	inline static BitmapArt* _pBitmapArt{ nullptr };
 	ArtKeys _art{};
-	SpriteSeatKeys _spriteSeat{};
+	SpriteSheetKeys _spriteSeat{};
 	bool _active{ true };
 	bool _animeMode{ false };
 
@@ -45,7 +45,7 @@ public:
 
 	void SetArt(ArtKeys artKey) { _art = artKey; }
 
-	void SetSpriteSeat(SpriteSeatKeys spriteSeatKey) { _spriteSeat = spriteSeatKey; }
+	void SetSpriteSeat(SpriteSheetKeys spriteSeatKey) { _spriteSeat = spriteSeatKey; }
 
 
 	/// <summary>

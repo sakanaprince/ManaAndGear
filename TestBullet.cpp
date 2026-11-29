@@ -2,6 +2,7 @@
 
 GameObject* TestBullet::Clone(Transform initTransform)
 {
+    //自分自身を引数に渡してコピー
     GameObject* maked = new TestBullet(*this);
 
     maked->transform.position = initTransform.position;

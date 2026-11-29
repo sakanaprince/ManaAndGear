@@ -44,6 +44,8 @@ namespace ManaAndGear
 {
     //TODO:クラスで隠せ、でなきゃ外部参照されて予測変換邪魔で作業にならない
     //1. 2.とかついてんのはAI、この口調がおれが書いたやつ
+
+    //デストラクタの順番は最初にコンストラクタが呼ばれたものが最後に呼ばれるのでこの順番が大事
     COMRelease _componentRelease;
     BitmapArt  _bitmapArt;
     GameInput _gameInput;

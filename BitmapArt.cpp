@@ -16,7 +16,12 @@ void BitmapArt::LoadArt(ArtKeys artKey, LPCWSTR path)
 	//同じキーを上書きしようとしたら警告出す
 	auto it = _pArtMapEnumType.find(artKey);
 
-	if (it != _pArtMapEnumType.end()) { MessageBox(NULL, L"artKey(ここに番号を入れる)を上書きする！元登録されていた画像は消えた。", L"", 0); }
+	if (it != _pArtMapEnumType.end())
+	{
+		it->second->Release();
+		it->second = nullptr;
+		MessageBox(NULL, L"artKey(ここに番号を入れる)を上書きする！元登録されていた画像は解放された。", L"", 0);
+	}
 
 	IWICBitmapDecoder* pBitmapDecoder = nullptr;
 
@@ -29,7 +34,6 @@ void BitmapArt::LoadArt(ArtKeys artKey, LPCWSTR path)
 	HRESULT getFrameResult = pBitmapDecoder->GetFrame(0, &pFrameDecode);
 	if (Util::IsNG(getFrameResult)) { Util::FatalError(L"BitmapArt:フレーム取得出来なかった"); }
 
-	//【はぁ】昔の書き方も試して**にしたけど警告が
 	IWICFormatConverter* pFormatConverter = nullptr;
 
 	HRESULT formatConverterResult = _pWICImagingFactory->CreateFormatConverter(&pFormatConverter);
@@ -285,7 +289,7 @@ D2D1_SIZE_F BitmapArt::GetArtSize(ArtKeys artkey)
 
 
 
-void BitmapArt::ArtRelease(ArtKeys key)
+void BitmapArt::ArtRelease(ArtKeys key, bool messageDisp)
 {
 	std::wstring message = L"Key" + std::to_wstring(static_cast<int>(key)) + L"の画像を解放しました";
 
@@ -293,23 +297,25 @@ void BitmapArt::ArtRelease(ArtKeys key)
 	{
 		_pArtMapEnumType[key]->Release();
 		_pArtMapEnumType[key] = nullptr;
-		MessageBox(NULL, message.c_str(), L"通知くん", 0);
+
+		if(messageDisp){ MessageBox(NULL, message.c_str(), L"通知くん", 0); }
+		
 		return;
 	}
 
 	//未登録で解放しようとしたときの安全策
 	std::wstring waringMessage = L"Key" + std::to_wstring(static_cast<int>(key)) + L"に画像は登録されてないからRelese出来ないよ";
-	MessageBox(NULL,waringMessage.c_str(), L"おや？", 0);
+	if (messageDisp) { MessageBox(NULL, waringMessage.c_str(), L"おや？", 0); }
 }
 
-void BitmapArt::SpriteSheetRelease(SpriteSheetKeys key)
+void BitmapArt::SpriteSheetRelease(SpriteSheetKeys key, bool messageDisp)
 {
-
 	//未登録で解放しようとしたときの安全策
 	if (_SpriteSeatMapEnumType[key].spritsVector.empty())
 	{
 		std::wstring waringMessage = L"SheetKey" + std::to_wstring(static_cast<int>(key)) + L"に画像は登録されてないからRelese出来ないよ";
-		MessageBox(NULL, waringMessage.c_str(), L"おや？", 0);
+
+		if(messageDisp){ MessageBox(NULL, waringMessage.c_str(), L"おや？", 0); }
 		return;
 	}
 
@@ -325,22 +331,24 @@ void BitmapArt::SpriteSheetRelease(SpriteSheetKeys key)
 	_SpriteSeatMapEnumType[key].spritsVector.clear();
 	
 	std::wstring message = L"SheetKey" + std::to_wstring(static_cast<int>(key)) + L"の画像を解放しました";
-	MessageBox(NULL, message.c_str(), L"通知くん", 0);
+	if (messageDisp) { MessageBox(NULL, message.c_str(), L"通知くん", 0); }
 }
 
 void BitmapArt::AllArtRelease()
 {
 	//ポインタを指してるオブジェクト参照　をリリースってこと？
+	int releaseArtCount = 0;
 	for (auto& obj : _pArtMapEnumType)
 	{
 		if (obj.second)
 		{
 			obj.second->Release();
 			obj.second = nullptr;
-			//MessageBox(NULL, L"アート解放した", L"", 1);
+			releaseArtCount++;
 		}
 	}
 
+	int releaseSheetArtCount = 0;
 	for (auto& obj : _SpriteSeatMapEnumType)
 	{
 		for (auto& art : obj.second.spritsVector)
@@ -349,11 +357,32 @@ void BitmapArt::AllArtRelease()
 			{
 				art->Release();
 				art = nullptr;
-				//MessageBox(NULL, L"スプライトシートからのアート解放した", L"", 1);
+				releaseSheetArtCount++;
 			}
 		}
 		obj.second.spritsVector.clear();	
 	}
 
 	_pArtMapEnumType.clear();
+
+	int releaseTotal = releaseArtCount + releaseSheetArtCount;
+	std::wstring resultMessage;
+
+	if (releaseTotal == 0)
+	{
+		resultMessage = std::to_wstring(releaseTotal) +
+			L"枚の画像を解放しました。そのうち\n" + std::to_wstring(releaseSheetArtCount) + L"枚はスプライトシートとして読み込んだ画像\n" +
+			std::to_wstring(releaseArtCount) + L"枚は一枚の画像\n\n" +
+			L"＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝\nPERFECT！ちゃんと解放されているだと...良い心がけだ！\n＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝";
+	}
+	else
+	{
+		resultMessage = std::to_wstring(releaseTotal) +
+			L"枚の画像を解放しました。そのうち\n" + std::to_wstring(releaseSheetArtCount) + L"枚はスプライトシートとして読み込んだ画像\n" +
+			std::to_wstring(releaseArtCount) + L"枚は一枚の画像";
+	}
+
+
+
+	MessageBox(NULL, resultMessage.c_str(), L"通知くん", 0);
 }

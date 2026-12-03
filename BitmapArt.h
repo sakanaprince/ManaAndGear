@@ -63,8 +63,8 @@ public:
 		return _SpriteSeatMapEnumType[key].spritsVector.size();
 	}
 
-	void ArtRelease(ArtKeys key);
-	void SpriteSheetRelease(SpriteSheetKeys key);
+	void ArtRelease(ArtKeys key, bool messageDisp = false);
+	void SpriteSheetRelease(SpriteSheetKeys key, bool messageDisp = false);
 
 	void AllArtRelease();
 };

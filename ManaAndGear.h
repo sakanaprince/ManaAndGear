@@ -32,18 +32,20 @@
 #define World_Start  void UserStart()
 #define World_FirstUpdate void UserUpdate(double deltaTime)
 #define World_SecondUpdate void UserUI_Update(double deltaTime)
+#define World_End void UserEnd()
 
 //ユーザーに書いてもらう
 void UserInit();
 void UserStart();
 void UserUpdate(double deltaTime);
 void UserUI_Update(double deltaTime);
+void UserEnd();
 
 
 namespace ManaAndGear
 {
     //TODO:クラスで隠せ、でなきゃ外部参照されて予測変換邪魔で作業にならない
-    //1. 2.とかついてんのはAI、この口調がおれが書いたやつ
+    //1. 2.とかついてんのはAI、この口調が自分で書いたやつ
 
     //デストラクタの順番は最初にコンストラクタが呼ばれたものが最後に呼ばれるのでこの順番が大事
     COMRelease _componentRelease;
@@ -335,6 +337,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
         if (IsNG(renderResult)) { FatalError(L"EndDraw失敗"); }
     }
 
+    UserEnd();
     // 7. リソースの解放(COMReleaseデストラクタで自動で行われる)
     return 0;
 }

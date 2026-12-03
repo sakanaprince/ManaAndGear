@@ -56,6 +56,11 @@ World_FirstUpdate
 	else { dirY = 0.0f; }
 
 	player.transform.position += {dirX * speed, dirY * speed};
+	player.transform.position = ManaAndGear::_gameInput.GetMousePosition();
+	player._isHitBoxDraw = true;
+
+	player.hitBox.leftTopPosition = player.transform.position;
+	player.hitBox.rightBottomPosition = player.transform.position + Transform::Position{256,256};
 
 	if (_gameInput.GetKey(VK_SPACE))
 	{
@@ -77,8 +82,8 @@ World_FirstUpdate
 
 	player.SetAnimationSpeed(player.animSpeed);
 
-	_bitmapArt.DrawArt(ArtKeys::ArtNumber3, { 30,50 });
 
+	_bitmapArt.DrawArt(ArtKeys::ArtNumber3, { 30,50 });
 
 	//画像リリーステスト用
 	if (_gameInput.GetKey('R'))
@@ -103,15 +108,14 @@ World_SecondUpdate
 	
 	std::wstring message = L"NowTime: " + std::to_wstring(ManaAndGear::_time.GetNowTime());
 
-	ManaAndGear::UI::fontText.TextDraw(10,0,message.c_str());
+	ManaAndGear::UI::fontText.TextDraw(10,0, message.c_str());
 
 	timer += deltaTime;
 	if (timer > 0.032f)
 	{
 		typewriterCount++;
 		timer = 0.0f;
-	}
-		
+	}	
 
 	ManaAndGear::UI::fontText.TextDrawTypewriter(60,100,
 		L"これはサンプルです。WASDキーでキャラを移動させられます。\n"

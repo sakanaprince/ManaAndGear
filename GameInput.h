@@ -1,10 +1,13 @@
 #pragma once
 #include <windows.h>
 #include <array>
+#include "Transform.h"
 
 class GameInput
 {
 private:
+	int _mouseX{ 0 };
+	int _mouseY{ 0 };
 
 public:
 
@@ -15,6 +18,17 @@ public:
 	/// <returns>‚»‚ÌkeyCode‚ª‰Ÿ‚³‚ê‚Ä‚¢‚é‚È‚çtrue‚É‚È‚èA‰Ÿ‚³‚ê‚Ä‚¢‚È‚¯‚ê‚Îfalse‚É‚È‚é</returns>
 	bool GetKey(char keyCode);
 
+	bool GetMouseClick()
+	{
 
+	}
+
+	Transform::Position GetMousePosition() 
+	{ 
+		return { static_cast<float>(_mouseX), static_cast<float>(_mouseY) }; 
+	}
+	
+
+	void MouseUpdate(int mouseX, int mouseY);
 };
 

@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <d2d1.h>
 #include <wincodec.h> //デコード、pngとか画像ファイルを扱うのに必要らしい
+#include <windowsx.h>
 
 #define _CRTDBG_MAP_ALLOC
 #include <stdlib.h>
@@ -28,6 +29,7 @@
 #pragma comment(lib, "windowscodecs.lib")
 
 
+//ユーザーに書いてもらう（名前好き放題バージョン）
 #define World_WakeUp  void UserInit()
 #define World_Start  void UserStart()
 #define World_FirstUpdate void UserUpdate(double deltaTime)
@@ -58,6 +60,11 @@ namespace ManaAndGear
         FontText fontText;
     }
   
+    namespace
+    {
+        int mouseX{0};
+        int mouseY{0};
+    }
 
     //【1】最低限いるやつ　windows側で用意されてるからこっちから実体は作れない（ポインタのみ）
     ID2D1Factory* pFactory = nullptr;
@@ -125,22 +132,30 @@ const static void Render()
 // ウィンドウプロシージャ
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
+    mouseX = GET_X_LPARAM(lParam);
+    mouseY = GET_Y_LPARAM(lParam);
+
     switch (uMsg)
     {
-    case WM_SIZE:
-    {
-        //下位16ビットor上位16ビットを見てるらしい、10進数で頼むわ...
-        UINT width = LOWORD(lParam);
-        UINT height = HIWORD(lParam);
-        if (pRenderTarget)
+        case WM_RBUTTONDOWN:
         {
-            pRenderTarget->Resize(D2D1::SizeU(width, height));
+            
+            break;
         }
-        return 0;
-    }
-    case WM_DESTROY:
-        PostQuitMessage(0);
-        return 0;
+        case WM_SIZE:
+        {
+            //下位16ビットor上位16ビットを見てるらしい、10進数で頼むわ...
+            UINT width = LOWORD(lParam);
+            UINT height = HIWORD(lParam);
+            if (pRenderTarget)
+            {
+                pRenderTarget->Resize(D2D1::SizeU(width, height));
+            }
+            return 0;
+        }
+        case WM_DESTROY:
+            PostQuitMessage(0);
+            return 0;
     }
     return DefWindowProc(hwnd, uMsg, wParam, lParam);
 }
@@ -325,7 +340,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
 
         _time.StartFrame();
         float elapsedTime = _time.GetDeltaTime();
-
+        _gameInput.MouseUpdate(mouseX, mouseY);
         UserUpdate(elapsedTime);
         GameObjectManager::GetInstance().Update();
         GameObjectManager::GetInstance().Draw();

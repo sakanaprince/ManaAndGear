@@ -17,6 +17,8 @@ private:
 public:
 	~COMRelease()
 	{
+		//CoUninitialize();を最後に呼びたい関係で、デストラクタだけにタイミングを任せない仕組みに変えました
+		//しかし、何かの不具合でAllReleaseが呼ばれなかったという事態を見込んで保険でデストラクタにも呼び出し処理を入れています
 		MessageBox(NULL, L"デストラクタ", L"COMReleseから", 0);
 		AllRelease();
 	}

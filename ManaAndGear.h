@@ -7,7 +7,7 @@
 #define _CRTDBG_MAP_ALLOC
 #include <stdlib.h>
 #include <crtdbg.h>
-
+#include <xaudio2.h>
 
 //わしのクラス
 #include "COMRelease.h"
@@ -19,14 +19,16 @@
 #include "GameObjectManager.h"
 #include "FontText.h"
 #include "Time.h"
+#include "GameSound.h"
 
 //DxLibの設定の時に「追加の○○ディレクトリ」的なのを設定していたけれど要はこれみたい
 //ライブラリディレクトリとインクルードディレクトリは別物でした...DxLibはコード内でpragma commmentしてくれてる
 //自分のプロジェクトファイル内に存在しないクラスを使おうとしている時に必要らしい
 
 //【外部のライブラリを使用】
-#pragma comment(lib, "d2d1.lib")
-#pragma comment(lib, "windowscodecs.lib")
+#pragma comment(lib, "d2d1.lib")            //描画ライブラリ
+#pragma comment(lib, "windowscodecs.lib")   //画像デコードライブラリ
+#pragma comment(lib,"xaudio2.lib")          //音を鳴らすためのライブラリ
 
 
 //ユーザーに書いてもらう（名前好き放題バージョン）
@@ -54,6 +56,7 @@ namespace ManaAndGear
     BitmapArt  _bitmapArt;
     GameInput _gameInput;
     Time _time;
+    GameSound _gameSound;
 
     namespace UI
     {
@@ -90,6 +93,11 @@ namespace ManaAndGear
     //DEL【7】こいつが画像ハンドルです皆さん！！！！！！！！！！！
     ID2D1Bitmap* pBitmap_testArt = nullptr;
 
+
+    //＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝以下音関連＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+    IXAudio2* pXAudio2 = nullptr;
+
+    IXAudio2MasteringVoice* pMasteringVoice = nullptr ;
 }
 
 //省略のやつ
@@ -200,7 +208,6 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
     HRESULT coInitializeResult = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
     if (IsNG(coInitializeResult)) { FatalError(L"コンポーネントオブジェクト初期化失敗"); }
     
-
     // 2. ウィンドウクラスの登録
     const wchar_t CLASS_NAME[] = L"Direct2DGameWindow";
     WNDCLASS wc = {};
@@ -286,6 +293,30 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
 
     ShowWindow(hwnd, nCmdShow);
 
+    //必要な初期化とみた
+    HRESULT audio2CreateResult = XAudio2Create(&pXAudio2, 0);
+    if (IsNG(audio2CreateResult)) { FatalError(L"XAudio2作成失敗"); }
+    _componentRelease.AddReleaseTarget(pXAudio2);
+
+    //これも同じ感じ
+    HRESULT MFStartUpResult = MFStartup(MF_VERSION);
+    if (IsNG(MFStartUpResult)) { FatalError(L"MFStartUp失敗"); }
+
+
+#ifdef _DEBUG
+    //デバッグに使う構造体の宣言
+    XAUDIO2_DEBUG_CONFIGURATION debug{ 0 };
+    //エラー or 警告が起きたら出力する
+    debug.TraceMask = XAUDIO2_LOG_ERRORS | XAUDIO2_LOG_WARNINGS;
+    //エラーが起きたらブレークする
+    debug.BreakMask = XAUDIO2_LOG_ERRORS;
+    //設定を確定させる
+    pXAudio2->SetDebugConfiguration(&debug, 0);
+#endif
+
+    HRESULT createMasterVoiceResult = pXAudio2->CreateMasteringVoice(&pMasteringVoice);
+    if (IsNG(createMasterVoiceResult)) { FatalError(L"MasteringVoice作成失敗"); }
+
     //大きさをプレイヤーが変えられないようにする
     //SetWindowPos(hwnd, nullptr, 0, 0, SCREEN_Width, SCREEN_Height, SHOW_FULLSCREEN);
 
@@ -299,6 +330,9 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
     _time.Init();
     _bitmapArt.Init(pRenderTarget, pWICFactory);
     fontText.Init(pRenderTarget, &_time);
+    _gameSound.Init(*pXAudio2, *pMasteringVoice);
+
+    //ゲームオブジェクトクラスの共有ポインタ変数にアドレスをセットする
     GameObject::BindBitMapArt(&_bitmapArt);
     GameObject::BindGameInput(&_gameInput);
 
@@ -368,6 +402,9 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
     }
 
     UserEnd();
+    _bitmapArt.AllArtRelease();
+    _componentRelease.AllRelease();
+    CoUninitialize();
     // 7. リソースの解放(COMReleaseデストラクタで自動で行われる)
     return 0;
 }

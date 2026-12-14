@@ -43,6 +43,7 @@ World_WakeUp
 
 	//•¶š—ñ‚Ì€”õ
 	swprintf(text, 64, L"‚â‚ŸI123ƒL[‚ğ‰Ÿ‚µ‚Ä‚İ‚Ä‚­‚¾‚³‚¢");
+
 }
 
 World_Start{}

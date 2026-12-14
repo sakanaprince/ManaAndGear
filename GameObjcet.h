@@ -24,8 +24,6 @@ private:
 protected:
 
 public:
-
-
 	GameObject();
 	//GameObject宣言時に初期座標を指定できるように
 	GameObject(float _x, float _y);
@@ -82,6 +80,8 @@ public:
 	/// <param name="otherHitBox"></param>
 	/// <returns>当たったらtrue、当たらなかったらfalseになります</returns>
 	bool IsHit_BoxBox(HitBox otherHitBox) const;
+
+	bool IsMouseInHitBox() const;
 
 	//アクセサー(boolはIsにしてます)
 	void SetActive(const bool active) { _active = active; }

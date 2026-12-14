@@ -254,11 +254,13 @@ void BitmapArt::DrawSpriteSeat(SpriteSheetKeys key, int idx, D2D1_POINT_2F _pos)
 	//bitmap->Release();
 }
 
-void BitmapArt::DrawHitBoxBrush(const Transform::Position& leftTop, const Transform::Position& rightBottom) const
+void BitmapArt::DrawBoxBrush(const Transform::Position& leftTop, const Transform::Position& rightBottom, D2D1_COLOR_F cl) const
 {
 	ID2D1SolidColorBrush* pColorBrush{ nullptr };
 
 	HRESULT createResult = _pRenderTarget->CreateSolidColorBrush(D2D1::ColorF(0.9f, 0.2f, 0.2f), &pColorBrush);
+
+	pColorBrush->SetColor(cl);
 
 	if (Util::IsNG(createResult)) { Util::FatalError(L"BitMapArt‚ÌcolorBrushì¬¸”s"); }
 

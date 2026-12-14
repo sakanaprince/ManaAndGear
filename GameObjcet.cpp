@@ -2,6 +2,7 @@
 #include "BitmapArt.h"
 #include "Utility.h"
 #include "GameObjectManager.h"
+#include "GameInput.h"
 
 GameObject::GameObject()
 {
@@ -78,18 +79,18 @@ void GameObject::Draw_FromGameObjectManager() const
 
 	if (!_isHitBoxDraw) { return; }
 	
-	_pBitmapArt->DrawHitBoxBrush(hitBox.leftTopPosition, hitBox.rightBottomPosition);
+	_pBitmapArt->DrawBoxBrush(hitBox.leftTopPosition, hitBox.rightBottomPosition);
 }
 
 void const GameObject::DrawHitBox() const
 {	
-	_pBitmapArt->DrawHitBoxBrush(hitBox.leftTopPosition, hitBox.rightBottomPosition);	
+	_pBitmapArt->DrawBoxBrush(hitBox.leftTopPosition, hitBox.rightBottomPosition);	
 }
 
 
 void GameObject::DrawHitBox(const Transform::Position& leftTopPos, const Transform::Position& rightBottomPos) const
 {
-	_pBitmapArt->DrawHitBoxBrush(leftTopPos, rightBottomPos);
+	_pBitmapArt->DrawBoxBrush(leftTopPos, rightBottomPos);
 }
 
 
@@ -118,4 +119,10 @@ bool GameObject::IsHit_BoxBox(HitBox otherHitBox) const
 	}
 	
 	return X_Hit && Y_Hit;
+}
+
+bool GameObject::IsMouseInHitBox() const
+{
+	return hitBox.leftTopPosition.x < _mouseX && _mouseX < hitBox.rightBottomPosition.x &&
+		hitBox.leftTopPosition.y < _mouseY && _mouseY < hitBox.rightBottomPosition.y;
 }

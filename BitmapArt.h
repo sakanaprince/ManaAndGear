@@ -54,7 +54,7 @@ public:
 
 	void DrawSpriteSeat(SpriteSheetKeys key, int idx, D2D1_POINT_2F _pos);
 
-	void DrawHitBoxBrush(const Transform::Position& leftTop, const Transform::Position& rightBottom)const;
+	void DrawBoxBrush(const Transform::Position& leftTop, const Transform::Position& rightBottom, D2D1_COLOR_F cl = {1.0f, 0.0f, 0.0f, 1.0f})const;
 
 	D2D1_SIZE_F GetArtSize(ArtKeys artkey);
 

@@ -64,6 +64,7 @@ namespace ManaAndGear
     {
         int mouseX{0};
         int mouseY{0};
+        bool isMouseLeftClick{ false };
     }
 
     //【1】最低限いるやつ　windows側で用意されてるからこっちから実体は作れない（ポインタのみ）
@@ -91,6 +92,7 @@ namespace ManaAndGear
 
 }
 
+//省略のやつ
 using namespace ManaAndGear;
 using namespace ManaAndGear::UI;
 
@@ -132,11 +134,23 @@ const static void Render()
 // ウィンドウプロシージャ
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-    mouseX = GET_X_LPARAM(lParam);
-    mouseY = GET_Y_LPARAM(lParam);
+  
+    isMouseLeftClick = false;
 
     switch (uMsg)
     {
+        case WM_MOUSEMOVE:
+        {
+            //マウス座標取得　は、マウスが動いたときに GET LPARAMしないとおかしな値になったりする
+            mouseX = GET_X_LPARAM(lParam);
+            mouseY = GET_Y_LPARAM(lParam);
+            break;
+        }
+        case WM_LBUTTONDOWN:
+        {
+            isMouseLeftClick = true;
+            break;
+        }
         case WM_RBUTTONDOWN:
         {
             
@@ -182,7 +196,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
     using namespace Util;
 
     //コンポーネント初期化（1引数にはNULLを送れだとよ...公式がそういった。まるちすれっどの方が得そうなので選択)
-    //追記　まるちすれっど危ないみたい
+    //追記　まるちすれっど危ないみたい、少なくともゲーム制作では入力処理とかの関係でシングルスレッドの方が良い
     HRESULT coInitializeResult = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
     if (IsNG(coInitializeResult)) { FatalError(L"コンポーネントオブジェクト初期化失敗"); }
     
@@ -198,7 +212,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
     // 3. ウィンドウの作成
     HWND hwnd = CreateWindowEx(
         0, CLASS_NAME, L"Direct2D 2D Game Base",
-        WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 800, 600,
+        WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 1400, 600,
         nullptr, nullptr, hInstance, nullptr
     );
 
@@ -340,7 +354,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
 
         _time.StartFrame();
         float elapsedTime = _time.GetDeltaTime();
-        _gameInput.MouseUpdate(mouseX, mouseY);
+        _gameInput.MouseUpdate(mouseX, mouseY, isMouseLeftClick);
         UserUpdate(elapsedTime);
         GameObjectManager::GetInstance().Update();
         GameObjectManager::GetInstance().Draw();

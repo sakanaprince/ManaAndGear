@@ -8,7 +8,7 @@ Transform::Position PLAYER_INIT_POS{200,400};
 
 TestPlayer player{200,400};
 TestBullet bullet{200,300};
-//TestEnemy enemy{ 100,-100 };
+TestEnemy enemy{ 100,100 };
 
 int waitTime = 0;
 
@@ -39,7 +39,9 @@ World_WakeUp
 	bullet.SetActive(false);
 	bullet._isHitBoxDraw = true;
 
+	enemy.SetArt(ArtKeys::ArtNumber2);
 
+	//•¶Žš—ñ‚Ì€”õ
 	swprintf(text, 64, L"‚â‚ŸI123ƒL[‚ð‰Ÿ‚µ‚Ä‚Ý‚Ä‚­‚¾‚³‚¢");
 }
 
@@ -62,13 +64,6 @@ World_FirstUpdate
 	player.hitBox.leftTopPosition = player.transform.position;
 	player.hitBox.rightBottomPosition = player.transform.position + Transform::Position{256,256};
 
-	if (_gameInput.GetKey(VK_SPACE))
-	{
-		GameObject* ob = bullet.Clone(player.transform);
-		ob->SetArt(ArtKeys::ArtNumber2);
-		ob->SetActive(true);
-	}
-
 	player.AnimationUpdate(deltaTime);
 
 	if (_gameInput.GetKey('Q'))
@@ -82,6 +77,21 @@ World_FirstUpdate
 
 	player.SetAnimationSpeed(player.animSpeed);
 
+	
+	
+
+
+	if (_gameInput.GetMouseLeftClick())
+	{
+
+	}
+
+	if (_gameInput.GetMouseLeftClickDown())
+	{
+		GameObject* ob = bullet.Clone(player.transform);
+		ob->SetArt(ArtKeys::ArtNumber2);
+		ob->SetActive(true);
+	}
 
 	_bitmapArt.DrawArt(ArtKeys::ArtNumber3, { 30,50 });
 

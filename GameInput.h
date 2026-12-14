@@ -3,11 +3,17 @@
 #include <array>
 #include "Transform.h"
 
+//GameObjectがマウス座標を使いたいのでstaticで宣言している
+int _mouseX{ 0 };
+int _mouseY{ 0 };
+
 class GameInput
 {
 private:
-	int _mouseX{ 0 };
-	int _mouseY{ 0 };
+
+	bool _mouseLeftClick{ false };
+	bool _mouseLeftClickDown{ false };
+	bool _mouseLeftPrevClick{ false };
 
 public:
 
@@ -18,17 +24,32 @@ public:
 	/// <returns>そのkeyCodeが押されているならtrueになり、押されていなければfalseになる</returns>
 	bool GetKey(char keyCode);
 
-	bool GetMouseClick()
+	/// <summary>
+/// マウスの左ボタンが押されているならtrue
+/// </summary>
+	bool GetMouseLeftClick() const
 	{
-
+		return _mouseLeftClick;
+	}
+	
+	/// <summary>
+	/// マウスの左ボタンが押された瞬間ならtrue
+	/// </summary>
+	bool GetMouseLeftClickDown() const
+	{
+		return _mouseLeftClickDown;
 	}
 
+	/// <summary>
+	/// マウスカーソルの現在位置が分かる
+	/// </summary>
+	/// <returns></returns>
 	Transform::Position GetMousePosition() 
 	{ 
 		return { static_cast<float>(_mouseX), static_cast<float>(_mouseY) }; 
 	}
 	
 
-	void MouseUpdate(int mouseX, int mouseY);
+	void MouseUpdate(int mouseX, int mouseY, bool isMouseLeftClick);
 };
 

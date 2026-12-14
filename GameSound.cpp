@@ -3,36 +3,52 @@
 
 void GameSound::Init(IXAudio2& audio, IXAudio2MasteringVoice& master)
 {
+
+
+
+
+
+
+
 	_pIXAudio2 = &audio;
 	_pMasteringVoice = &master;
+    //staticが無いと音が壊れる！だから絶対"static"は消しちゃダメだよ
+    SoundData testPlaySound{};
 
-    static SoundData testPlaySound{};
-
-    // 1. ファイルからリーダーを作る
-    IMFSourceReader* pReader = nullptr;
-    HRESULT createSorceReaderFromURLResult = MFCreateSourceReaderFromURL(L"./Data/Sound/shot.mp3", nullptr, &pReader);
+    // リーダーを作る(まぁ画像デコードの時みたいなもんだと思えば...)
+    IMFSourceReader* pSourceReader = nullptr;
+    HRESULT createSorceReaderFromURLResult = MFCreateSourceReaderFromURL(L"./Data/Sound/shot.mp3", nullptr, &pSourceReader);
     if (Util::IsNG(createSorceReaderFromURLResult)) { Util::FatalError(L"createSorceReaderFromURLResult作成失敗"); }
 
 
-    // 2. 出力形式を「生のPCMデータ」に指定する
+    //全部に毎回 HRESULTは～ってするとキリがない！！だからCreateとか初期化とか大事そうな部分にだけしよう
+     
+    //メディア形式を意味する変数
     IMFMediaType* pPartialType = nullptr;
     MFCreateMediaType(&pPartialType);
+    //これは「音」のメディアで...
     pPartialType->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Audio);
+    //...非圧縮 PCM オーディオのメディアです。
     pPartialType->SetGUID(MF_MT_SUBTYPE, MFAudioFormat_PCM);
-    pReader->SetCurrentMediaType((DWORD)MF_SOURCE_READER_FIRST_AUDIO_STREAM, nullptr, pPartialType);
+    //ソースリーダーにメディア形式を教える
+    pSourceReader->SetCurrentMediaType((DWORD)MF_SOURCE_READER_FIRST_AUDIO_STREAM, nullptr, pPartialType);
 
-    // 3. 確定した形式から WAVEFORMATEX を取り出す
+    //WaveFormatEX(音のスペック。ステレオとかモノラルとか、再生速度とか) を取り出す
     IMFMediaType* pUncompressedType = nullptr;
-    pReader->GetCurrentMediaType((DWORD)MF_SOURCE_READER_FIRST_AUDIO_STREAM, &pUncompressedType);
+
+    //これGetとか言ってるけど、戻り値はHRESULTです。
+    //しかもやってることは第三引数にメディアタイプをセットしてるぽい...どういう事ですか
+    pSourceReader->GetCurrentMediaType((DWORD)MF_SOURCE_READER_FIRST_AUDIO_STREAM, &pUncompressedType);
     UINT32 formatSize = 0;
     MFCreateWaveFormatExFromMFMediaType(pUncompressedType, &testPlaySound.pWaveFormat, &formatSize);
+
 
     // 4. ループで波形データを吸い出して audioBuffer に追加していく
     while (true) 
     {
         DWORD flags = 0;
         IMFSample* pSample = nullptr;
-        pReader->ReadSample((DWORD)MF_SOURCE_READER_FIRST_AUDIO_STREAM, 0, nullptr, &flags, nullptr, &pSample);
+        pSourceReader->ReadSample((DWORD)MF_SOURCE_READER_FIRST_AUDIO_STREAM, 0, nullptr, &flags, nullptr, &pSample);
 
         if (flags & MF_SOURCE_READERF_ENDOFSTREAM) { break; }
         if (pSample == nullptr) { continue; }
@@ -58,7 +74,7 @@ void GameSound::Init(IXAudio2& audio, IXAudio2MasteringVoice& master)
         pSample->Release();
     }
 
-    pReader->Release();
+    pSourceReader->Release();
 
     // 5. 再生プレイヤー（ソースボイス）を作成
     IXAudio2SourceVoice* pSourceVoice = nullptr;

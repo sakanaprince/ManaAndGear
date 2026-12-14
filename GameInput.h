@@ -3,19 +3,21 @@
 #include <array>
 #include "Transform.h"
 
-//GameObjectがマウス座標を使いたいのでstaticで宣言している
-int _mouseX{ 0 };
-int _mouseY{ 0 };
+//GameObjectがマウス座標を使いたいのでクラス外で宣言している
+
+
 
 class GameInput
 {
 private:
-
 	bool _mouseLeftClick{ false };
 	bool _mouseLeftClickDown{ false };
 	bool _mouseLeftPrevClick{ false };
-
+	int _mouseX{ 0 };
+	int _mouseY{ 0 };
 public:
+
+
 
 	/// <summary>
 	/// キーが押されているかを確認する

@@ -300,6 +300,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
     _bitmapArt.Init(pRenderTarget, pWICFactory);
     fontText.Init(pRenderTarget, &_time);
     GameObject::BindBitMapArt(&_bitmapArt);
+    GameObject::BindGameInput(&_gameInput);
 
 
     //以下ユーザー側の処理を行う

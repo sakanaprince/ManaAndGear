@@ -123,6 +123,8 @@ bool GameObject::IsHit_BoxBox(HitBox otherHitBox) const
 
 bool GameObject::IsMouseInHitBox() const
 {
-	return hitBox.leftTopPosition.x < _mouseX && _mouseX < hitBox.rightBottomPosition.x &&
-		hitBox.leftTopPosition.y < _mouseY && _mouseY < hitBox.rightBottomPosition.y;
+	Transform::Position mousePos = _pGameInput->GetMousePosition();
+
+	return hitBox.leftTopPosition.x < mousePos.x && mousePos.x < hitBox.rightBottomPosition.x &&
+		hitBox.leftTopPosition.y < mousePos.y && mousePos.y < hitBox.rightBottomPosition.y;
 }

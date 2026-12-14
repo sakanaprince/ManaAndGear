@@ -77,8 +77,6 @@ World_FirstUpdate
 
 	player.SetAnimationSpeed(player.animSpeed);
 
-	
-	
 
 
 	if (_gameInput.GetMouseLeftClick())

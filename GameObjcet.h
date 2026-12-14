@@ -4,11 +4,13 @@
 #include <memory>
 
 class BitmapArt;
+class GameInput;
 
 class GameObject
 {
 private:
 	inline static BitmapArt* _pBitmapArt{ nullptr };
+
 	ArtKeys _art{};
 	SpriteSheetKeys _spriteSeat{};
 	bool _active{ true };
@@ -22,6 +24,7 @@ private:
 	// EnemySlimeが持っているEnemySlimeStatusを変更すると全員変更されてしまう！）
 
 protected:
+	inline static GameInput* _pGameInput{ nullptr };
 
 public:
 	GameObject();
@@ -114,4 +117,17 @@ public:
 		_pBitmapArt = setPBitmapArt;
 	}
 
+	/// <summary>
+	/// 【おねがい】この関数は使わないで！
+	/// </summary>
+	/// <param name="setPBitmapArt">すでに作者が必要な機能をセット済み</param>
+	static void BindGameInput(GameInput* setGameInput)
+	{
+		if (_pGameInput)
+		{
+			MessageBox(NULL, L"BindGameInputtは使わないで欲しいっていったじゃん！！泣", L"泣いてる", 0);
+			return;
+		}
+		_pGameInput = setGameInput;
+	}
 };

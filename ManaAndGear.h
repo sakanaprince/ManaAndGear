@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <d2d1.h>
 #include <wincodec.h> //デコード、pngとか画像ファイルを扱うのに必要らしい
+#include <windowsx.h>
 
 #define _CRTDBG_MAP_ALLOC
 #include <stdlib.h>
@@ -28,22 +29,27 @@
 #pragma comment(lib, "windowscodecs.lib")
 
 
+//ユーザーに書いてもらう（名前好き放題バージョン）
 #define World_WakeUp  void UserInit()
 #define World_Start  void UserStart()
 #define World_FirstUpdate void UserUpdate(double deltaTime)
 #define World_SecondUpdate void UserUI_Update(double deltaTime)
+#define World_End void UserEnd()
 
 //ユーザーに書いてもらう
 void UserInit();
 void UserStart();
 void UserUpdate(double deltaTime);
 void UserUI_Update(double deltaTime);
+void UserEnd();
 
 
 namespace ManaAndGear
 {
     //TODO:クラスで隠せ、でなきゃ外部参照されて予測変換邪魔で作業にならない
-    //1. 2.とかついてんのはAI、この口調がおれが書いたやつ
+    //1. 2.とかついてんのはAI、この口調が自分で書いたやつ
+
+    //デストラクタの順番は最初にコンストラクタが呼ばれたものが最後に呼ばれるのでこの順番が大事
     COMRelease _componentRelease;
     BitmapArt  _bitmapArt;
     GameInput _gameInput;
@@ -54,6 +60,12 @@ namespace ManaAndGear
         FontText fontText;
     }
   
+    namespace
+    {
+        int mouseX{0};
+        int mouseY{0};
+        bool isMouseLeftClick{ false };
+    }
 
     //【1】最低限いるやつ　windows側で用意されてるからこっちから実体は作れない（ポインタのみ）
     ID2D1Factory* pFactory = nullptr;
@@ -80,6 +92,7 @@ namespace ManaAndGear
 
 }
 
+//省略のやつ
 using namespace ManaAndGear;
 using namespace ManaAndGear::UI;
 
@@ -121,22 +134,42 @@ const static void Render()
 // ウィンドウプロシージャ
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
+  
+    isMouseLeftClick = false;
+
     switch (uMsg)
     {
-    case WM_SIZE:
-    {
-        //下位16ビットor上位16ビットを見てるらしい、10進数で頼むわ...
-        UINT width = LOWORD(lParam);
-        UINT height = HIWORD(lParam);
-        if (pRenderTarget)
+        case WM_MOUSEMOVE:
         {
-            pRenderTarget->Resize(D2D1::SizeU(width, height));
+            //マウス座標取得　は、マウスが動いたときに GET LPARAMしないとおかしな値になったりする
+            mouseX = GET_X_LPARAM(lParam);
+            mouseY = GET_Y_LPARAM(lParam);
+            break;
         }
-        return 0;
-    }
-    case WM_DESTROY:
-        PostQuitMessage(0);
-        return 0;
+        case WM_LBUTTONDOWN:
+        {
+            isMouseLeftClick = true;
+            break;
+        }
+        case WM_RBUTTONDOWN:
+        {
+            
+            break;
+        }
+        case WM_SIZE:
+        {
+            //下位16ビットor上位16ビットを見てるらしい、10進数で頼むわ...
+            UINT width = LOWORD(lParam);
+            UINT height = HIWORD(lParam);
+            if (pRenderTarget)
+            {
+                pRenderTarget->Resize(D2D1::SizeU(width, height));
+            }
+            return 0;
+        }
+        case WM_DESTROY:
+            PostQuitMessage(0);
+            return 0;
     }
     return DefWindowProc(hwnd, uMsg, wParam, lParam);
 }
@@ -163,7 +196,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
     using namespace Util;
 
     //コンポーネント初期化（1引数にはNULLを送れだとよ...公式がそういった。まるちすれっどの方が得そうなので選択)
-    //追記　まるちすれっど危ないみたい
+    //追記　まるちすれっど危ないみたい、少なくともゲーム制作では入力処理とかの関係でシングルスレッドの方が良い
     HRESULT coInitializeResult = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
     if (IsNG(coInitializeResult)) { FatalError(L"コンポーネントオブジェクト初期化失敗"); }
     
@@ -179,7 +212,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
     // 3. ウィンドウの作成
     HWND hwnd = CreateWindowEx(
         0, CLASS_NAME, L"Direct2D 2D Game Base",
-        WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 800, 600,
+        WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 1400, 600,
         nullptr, nullptr, hInstance, nullptr
     );
 
@@ -267,6 +300,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
     _bitmapArt.Init(pRenderTarget, pWICFactory);
     fontText.Init(pRenderTarget, &_time);
     GameObject::BindBitMapArt(&_bitmapArt);
+    GameObject::BindGameInput(&_gameInput);
 
 
     //以下ユーザー側の処理を行う
@@ -321,7 +355,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
 
         _time.StartFrame();
         float elapsedTime = _time.GetDeltaTime();
-
+        _gameInput.MouseUpdate(mouseX, mouseY, isMouseLeftClick);
         UserUpdate(elapsedTime);
         GameObjectManager::GetInstance().Update();
         GameObjectManager::GetInstance().Draw();
@@ -333,6 +367,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
         if (IsNG(renderResult)) { FatalError(L"EndDraw失敗"); }
     }
 
+    UserEnd();
     // 7. リソースの解放(COMReleaseデストラクタで自動で行われる)
     return 0;
 }

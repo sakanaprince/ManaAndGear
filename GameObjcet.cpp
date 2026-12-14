@@ -2,6 +2,7 @@
 #include "BitmapArt.h"
 #include "Utility.h"
 #include "GameObjectManager.h"
+#include "GameInput.h"
 
 GameObject::GameObject()
 {
@@ -17,6 +18,19 @@ GameObject::GameObject(const GameObject& other)
 :transform(other.transform.position.x, other.transform.position.y)
 {
 	GameObjectManager::GetInstance().AddCloneGameObject(*this);
+}
+
+void GameObject::AnimationUpdate(float deltaTime)
+{
+	_animationTimer += _animationSpeed * deltaTime;
+
+	if (_animationTimer >= _animationDuration)
+	{
+		_animationTimer = 0.0f;
+		_animeIndex = (_animeIndex + 1) % _pBitmapArt->GetSpriteSeatVectorSize(_spriteSeat);
+		int a = 0;
+	}
+
 }
 
 void GameObject::Draw(ArtKeys artKey, Transform::Position setPosition) const
@@ -62,18 +76,21 @@ void GameObject::Draw_FromGameObjectManager() const
 	{
 		_pBitmapArt->DrawArt(_art, transform.position);
 	}
+
+	if (!_isHitBoxDraw) { return; }
 	
+	_pBitmapArt->DrawBoxBrush(hitBox.leftTopPosition, hitBox.rightBottomPosition);
 }
 
 void const GameObject::DrawHitBox() const
-{
-	_pBitmapArt->DrawHitBoxBrush(hitBox.leftTopPosition, hitBox.rightBottomPosition);
+{	
+	_pBitmapArt->DrawBoxBrush(hitBox.leftTopPosition, hitBox.rightBottomPosition);	
 }
 
 
 void GameObject::DrawHitBox(const Transform::Position& leftTopPos, const Transform::Position& rightBottomPos) const
 {
-	_pBitmapArt->DrawHitBoxBrush(leftTopPos, rightBottomPos);
+	_pBitmapArt->DrawBoxBrush(leftTopPos, rightBottomPos);
 }
 
 
@@ -102,4 +119,12 @@ bool GameObject::IsHit_BoxBox(HitBox otherHitBox) const
 	}
 	
 	return X_Hit && Y_Hit;
+}
+
+bool GameObject::IsMouseInHitBox() const
+{
+	Transform::Position mousePos = _pGameInput->GetMousePosition();
+
+	return hitBox.leftTopPosition.x < mousePos.x && mousePos.x < hitBox.rightBottomPosition.x &&
+		hitBox.leftTopPosition.y < mousePos.y && mousePos.y < hitBox.rightBottomPosition.y;
 }

@@ -17,7 +17,7 @@ private:
 public:
 	~COMRelease()
 	{
-		MessageBox(NULL, L"Destracta", L"", 0);
+		MessageBox(NULL, L"デストラクタ", L"COMReleseから", 0);
 		AllRelease();
 	}
 
@@ -40,7 +40,6 @@ public:
 		}
 
 		releaseTargets.clear();
-		MessageBox(NULL, L"解放した", L"", 1);
 	}
 
 	//IUnknown継承してるクラス(COMのやつら)を監視対象にいれる

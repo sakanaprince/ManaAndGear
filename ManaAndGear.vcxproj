@@ -156,6 +156,7 @@
     <ClCompile Include="HitBox.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="TestBullet.cpp" />
+    <ClCompile Include="TestEnemy.cpp" />
     <ClCompile Include="TestPlayer.cpp" />
     <ClCompile Include="Time.cpp" />
     <ClCompile Include="Transform.cpp" />
@@ -172,6 +173,7 @@
     <ClInclude Include="HitBox.h" />
     <ClInclude Include="ManaAndGear.h" />
     <ClInclude Include="TestBullet.h" />
+    <ClInclude Include="TestEnemy.h" />
     <ClInclude Include="TestPlayer.h" />
     <ClInclude Include="Time.h" />
     <ClInclude Include="Transform.h" />

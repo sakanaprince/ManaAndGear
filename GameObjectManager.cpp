@@ -7,7 +7,7 @@ void GameObjectManager::AddListGameObject(GameObject& gameObject)
 	{
 #ifdef _DEBUG
 		MessageBox(NULL, L"心配！ゲームオブジェクト多すぎませんか？", L"Debugビルド時専用メッセージ", 0);
-#endif // DEBUG
+#endif
 	}
 
 	gameObjects.push_back(&gameObject);	
@@ -19,7 +19,7 @@ void GameObjectManager::AddCloneGameObject(GameObject& gameObject)
 	{
 #ifdef _DEBUG
 		MessageBox(NULL, L"心配！クローンやりすぎてないですか？", L"Debugビルド時専用メッセージ", 0);
-#endif // DEBUG
+#endif
 	}
 
 	clonedGameObjects.push_back(&gameObject);

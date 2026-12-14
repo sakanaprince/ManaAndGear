@@ -13,30 +13,15 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="ソース ファイル\ManaAndGear">
+      <UniqueIdentifier>{ea460853-c4ad-4de2-af5b-9cde2ccacfe0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ヘッダー ファイル\ManaAndGear">
+      <UniqueIdentifier>{5ea88db7-9c72-4bdb-b25d-7937db8b5021}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="BitmapArt.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="Utility.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="GameObjcet.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="Transform.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="HitBox.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="GameInput.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="GameObjectManager.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="TestPlayer.cpp">
@@ -45,55 +30,82 @@
     <ClCompile Include="TestBullet.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="FontText.cpp">
+    <ClCompile Include="TestEnemy.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="BitmapArt.cpp">
+      <Filter>ソース ファイル\ManaAndGear</Filter>
+    </ClCompile>
+    <ClCompile Include="FontText.cpp">
+      <Filter>ソース ファイル\ManaAndGear</Filter>
+    </ClCompile>
+    <ClCompile Include="GameInput.cpp">
+      <Filter>ソース ファイル\ManaAndGear</Filter>
+    </ClCompile>
+    <ClCompile Include="GameObjcet.cpp">
+      <Filter>ソース ファイル\ManaAndGear</Filter>
+    </ClCompile>
+    <ClCompile Include="GameObjectManager.cpp">
+      <Filter>ソース ファイル\ManaAndGear</Filter>
+    </ClCompile>
+    <ClCompile Include="HitBox.cpp">
+      <Filter>ソース ファイル\ManaAndGear</Filter>
+    </ClCompile>
     <ClCompile Include="Time.cpp">
-      <Filter>ソース ファイル</Filter>
+      <Filter>ソース ファイル\ManaAndGear</Filter>
+    </ClCompile>
+    <ClCompile Include="Transform.cpp">
+      <Filter>ソース ファイル\ManaAndGear</Filter>
+    </ClCompile>
+    <ClCompile Include="Utility.cpp">
+      <Filter>ソース ファイル\ManaAndGear</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="COMRelease.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="BitmapArt.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="ArtKeys.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="Utility.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="ManaAndGear.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="GameObjcet.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="Transform.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="HitBox.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="GameInput.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="GameObjectManager.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="TestPlayer.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="TestBullet.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="FontText.h">
+    <ClInclude Include="TestEnemy.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="ArtKeys.h">
+      <Filter>ヘッダー ファイル\ManaAndGear</Filter>
+    </ClInclude>
+    <ClInclude Include="BitmapArt.h">
+      <Filter>ヘッダー ファイル\ManaAndGear</Filter>
+    </ClInclude>
+    <ClInclude Include="COMRelease.h">
+      <Filter>ヘッダー ファイル\ManaAndGear</Filter>
+    </ClInclude>
+    <ClInclude Include="FontText.h">
+      <Filter>ヘッダー ファイル\ManaAndGear</Filter>
+    </ClInclude>
+    <ClInclude Include="GameInput.h">
+      <Filter>ヘッダー ファイル\ManaAndGear</Filter>
+    </ClInclude>
+    <ClInclude Include="GameObjcet.h">
+      <Filter>ヘッダー ファイル\ManaAndGear</Filter>
+    </ClInclude>
+    <ClInclude Include="GameObjectManager.h">
+      <Filter>ヘッダー ファイル\ManaAndGear</Filter>
+    </ClInclude>
+    <ClInclude Include="HitBox.h">
+      <Filter>ヘッダー ファイル\ManaAndGear</Filter>
+    </ClInclude>
+    <ClInclude Include="ManaAndGear.h">
+      <Filter>ヘッダー ファイル\ManaAndGear</Filter>
+    </ClInclude>
     <ClInclude Include="Time.h">
-      <Filter>ヘッダー ファイル</Filter>
+      <Filter>ヘッダー ファイル\ManaAndGear</Filter>
+    </ClInclude>
+    <ClInclude Include="Transform.h">
+      <Filter>ヘッダー ファイル\ManaAndGear</Filter>
+    </ClInclude>
+    <ClInclude Include="Utility.h">
+      <Filter>ヘッダー ファイル\ManaAndGear</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

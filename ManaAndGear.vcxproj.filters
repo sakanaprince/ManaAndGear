@@ -60,6 +60,9 @@
     <ClCompile Include="Utility.cpp">
       <Filter>ソース ファイル\ManaAndGear</Filter>
     </ClCompile>
+    <ClCompile Include="GameSound.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="TestPlayer.h">
@@ -105,6 +108,12 @@
       <Filter>ヘッダー ファイル\ManaAndGear</Filter>
     </ClInclude>
     <ClInclude Include="Utility.h">
+      <Filter>ヘッダー ファイル\ManaAndGear</Filter>
+    </ClInclude>
+    <ClInclude Include="GameSound.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="SoundKeys.h">
       <Filter>ヘッダー ファイル\ManaAndGear</Filter>
     </ClInclude>
   </ItemGroup>

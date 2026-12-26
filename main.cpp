@@ -43,6 +43,7 @@ World_WakeUp
 
 	//•¶š—ñ‚Ì€”õ
 	swprintf(text, 64, L"‚â‚ŸI123ƒL[‚ğ‰Ÿ‚µ‚Ä‚İ‚Ä‚­‚¾‚³‚¢");
+	_gameSound.LoadSoundSE(L"./Data/Sound/shot.mp3", SE_Keys::SE_0);
 
 }
 
@@ -82,7 +83,7 @@ World_FirstUpdate
 
 	if (_gameInput.GetMouseLeftClick())
 	{
-
+		_gameSound.PlaySoundSE(SE_Keys::SE_0);
 	}
 
 	if (_gameInput.GetMouseLeftClickDown())

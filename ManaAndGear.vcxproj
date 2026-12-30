@@ -156,6 +156,7 @@
     <ClCompile Include="GameSound.cpp" />
     <ClCompile Include="HitBox.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="MemoryLeaksNotice.cpp" />
     <ClCompile Include="TestBullet.cpp" />
     <ClCompile Include="TestEnemy.cpp" />
     <ClCompile Include="TestPlayer.cpp" />
@@ -174,6 +175,7 @@
     <ClInclude Include="GameSound.h" />
     <ClInclude Include="HitBox.h" />
     <ClInclude Include="ManaAndGear.h" />
+    <ClInclude Include="MemoryLeaksNotice.h" />
     <ClInclude Include="SoundKeys.h" />
     <ClInclude Include="TestBullet.h" />
     <ClInclude Include="TestEnemy.h" />

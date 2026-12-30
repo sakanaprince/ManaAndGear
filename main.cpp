@@ -83,7 +83,7 @@ World_FirstUpdate
 
 	if (_gameInput.GetMouseLeftClick())
 	{
-		_gameSound.PlaySoundSE(SE_Keys::SE_0);
+		
 	}
 
 	if (_gameInput.GetMouseLeftClickDown())

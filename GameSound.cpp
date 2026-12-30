@@ -11,7 +11,7 @@ void GameSound::Init(IXAudio2& audio, IXAudio2MasteringVoice& master)
 void GameSound::LoadSoundSE(LPCWSTR path, SE_Keys key)
 {
     // リーダーを作る(まぁ画像デコードの時みたいなもんだと思えば...)
-    IMFSourceReader* pSourceReader = nullptr;
+    ComPtr<IMFSourceReader> pSourceReader = nullptr;
     HRESULT createSorceReaderFromURLResult = MFCreateSourceReaderFromURL(path, nullptr, &pSourceReader);
     if (Util::IsNG(createSorceReaderFromURLResult)) { Util::FatalError(L"createSorceReaderFromURLResult作成失敗"); }
 
@@ -19,7 +19,7 @@ void GameSound::LoadSoundSE(LPCWSTR path, SE_Keys key)
     //全部に毎回 HRESULTは～ってするとキリがない！！だからCreateとか初期化とか大事そうな部分にだけしよう
      
     //メディア形式を意味する変数の宣言とクリエイトしとく
-    IMFMediaType* pPartialType = nullptr;
+    ComPtr<IMFMediaType> pPartialType = nullptr;
     MFCreateMediaType(&pPartialType);
 
     //これは「音」のメディアで...
@@ -29,10 +29,10 @@ void GameSound::LoadSoundSE(LPCWSTR path, SE_Keys key)
 
 
     //ソースリーダーにメディア形式(直前の上2行で作成した)を教える
-    pSourceReader->SetCurrentMediaType((DWORD)MF_SOURCE_READER_FIRST_AUDIO_STREAM, nullptr, pPartialType);
+    pSourceReader->SetCurrentMediaType((DWORD)MF_SOURCE_READER_FIRST_AUDIO_STREAM, nullptr, pPartialType.Get());
 
     //WaveFormatEX(音のスペック。ステレオとかモノラルとか、再生速度とか) を取り出す
-    IMFMediaType* pUncompressedType = nullptr;
+    ComPtr<IMFMediaType> pUncompressedType = nullptr;
 
     //これGetとか言ってるけど、戻り値はHRESULTです。
     //しかもやってることは第2引数にメディアタイプをセットしてるぽい...どういう事ですか
@@ -42,22 +42,23 @@ void GameSound::LoadSoundSE(LPCWSTR path, SE_Keys key)
     UINT32 formatSize = 0;
 
     //メディアファンデーション
-    MFCreateWaveFormatExFromMFMediaType(pUncompressedType, &_SoundSE_Map[key].pWaveFormat, &formatSize);
-
+    MFCreateWaveFormatExFromMFMediaType(pUncompressedType.Get(), &_SoundSE_Map[key].pWaveFormat, &formatSize);
 
     // 4. ループで波形データを吸い出して audioBuffer に追加していく
     while (true) 
     {
         DWORD flags = 0;
-        IMFSample* pSample = nullptr;
+        ComPtr<IMFSample> pSample = nullptr;
         pSourceReader->ReadSample((DWORD)MF_SOURCE_READER_FIRST_AUDIO_STREAM, 0, nullptr, &flags, nullptr, &pSample);
 
         if (flags & MF_SOURCE_READERF_ENDOFSTREAM) { break; }
         if (pSample == nullptr) { continue; }
 
         // サンプルからバッファを取り出してロック（中身を覗ける状態にする）
-        IMFMediaBuffer* pBuffer = nullptr;
-        pSample->ConvertToContiguousBuffer(&pBuffer);
+        ComPtr<IMFMediaBuffer> pBuffer = nullptr;
+ 
+        HRESULT bufferConvResult = pSample->ConvertToContiguousBuffer(&pBuffer);
+        if (Util::IsNG(bufferConvResult)) { Util::FatalError(L"コンバート失敗 GameSound"); }
 
         BYTE* pAudioData = nullptr;
         DWORD currentLength = 0;
@@ -72,16 +73,7 @@ void GameSound::LoadSoundSE(LPCWSTR path, SE_Keys key)
 
         // ロック解除と一時オブジェクトの解放
         pBuffer->Unlock();
-        pBuffer->Release();
-        pSample->Release();
     }
-
-    pSourceReader->Release();
-
-    // 5. 再生プレイヤー（ソースボイス）を作成
-    HRESULT hr = _pIXAudio2->CreateSourceVoice(&pSourceVoice, _SoundSE_Map[key].pWaveFormat);
-    if (Util::IsNG(hr)) { Util::FatalError(L"ソースボイス作成失敗"); }
-
 }
 
 void GameSound::PlaySoundSE(SE_Keys key)
@@ -92,18 +84,72 @@ void GameSound::PlaySoundSE(SE_Keys key)
         return; 
     }
 
-    // 6. 波形データをプレイヤーにセット
+    //ソースボイスポインタを作成して音の再生を開始
+    IXAudio2SourceVoice* pSourceVoiceTemp{nullptr};
+    HRESULT hr = _pIXAudio2->CreateSourceVoice(&pSourceVoiceTemp, it->second.pWaveFormat);
+    if (Util::IsNG(hr)) { Util::FatalError(L"ソースボイス作成失敗"); }
+
+    // 波形データをプレイヤーにセット
     XAUDIO2_BUFFER buffer = { 0 };
-    buffer.AudioBytes = (UINT32)_SoundSE_Map[key].audioBuffer.size();
-    buffer.pAudioData = _SoundSE_Map[key].audioBuffer.data();
+    buffer.AudioBytes = (UINT32)it->second.audioBuffer.size();
+    buffer.pAudioData = it->second.audioBuffer.data();
     buffer.Flags = XAUDIO2_END_OF_STREAM;
 
-    //音を止めて
-    pSourceVoice->Stop(0);
-    //キューにたまった保留中の音を削除（現在の流れてる音は消えない
-    pSourceVoice->FlushSourceBuffers();
+    pSourceVoiceTemp->SubmitSourceBuffer(&buffer);
 
-    pSourceVoice->SubmitSourceBuffer(&buffer);
-    // 7. 再生スタート！
-    pSourceVoice->Start(0);
+    pSourceVoiceTemp->Start();
+
+    _activeAudioSourceVoices.push_back(pSourceVoiceTemp);
+}
+
+void GameSound::Update()
+{
+    for (auto it = _activeAudioSourceVoices.begin(); it !=_activeAudioSourceVoices.end();)
+    {
+        auto buff = *it;
+
+        if (buff == nullptr)
+        { 
+            ++it;
+            continue;
+        }
+
+        XAUDIO2_VOICE_STATE state{};
+        buff->GetState(&state);
+
+        //音を鳴らし終えたAudioSourceはキューの要素数が0になるので音を鳴らし終えたと判断できる
+        //再生中の音も1つの要素としてカウントされる
+        if (state.BuffersQueued == 0)
+        {
+            buff->Stop();
+            buff->FlushSourceBuffers();
+            buff->DestroyVoice();
+
+            //erase後の位置を受けるのを忘れず
+            it = _activeAudioSourceVoices.erase(it);
+        }
+        else
+        {
+            ++it;
+        }
+    }
+}
+
+void GameSound::ReleaseSoundSE(SE_Keys key)
+{
+    auto it = _SoundSE_Map.find(key);
+
+    if (it == _SoundSE_Map.end() || _SoundSE_Map.empty())
+    {
+        return;
+    }
+
+    if (it->second.pWaveFormat != nullptr)
+    {
+        CoTaskMemFree(it->second.pWaveFormat);
+        it->second.pWaveFormat = nullptr;
+    }
+
+    // map から消すと、audioBuffer のメモリも自動で解放される
+    _SoundSE_Map.erase(it);
 }

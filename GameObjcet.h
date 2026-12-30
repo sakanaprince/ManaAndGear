@@ -5,6 +5,7 @@
 
 class BitmapArt;
 class GameInput;
+class GameSound;
 
 class GameObject
 {
@@ -24,6 +25,7 @@ private:
 	// EnemySlimeが持っているEnemySlimeStatusを変更すると全員変更されてしまう！）
 
 protected:
+	inline static GameSound* _pGameSound{ nullptr };
 	inline static GameInput* _pGameInput{ nullptr };
 
 public:
@@ -125,9 +127,23 @@ public:
 	{
 		if (_pGameInput)
 		{
-			MessageBox(NULL, L"BindGameInputtは使わないで欲しいっていったじゃん！！泣", L"泣いてる", 0);
+			MessageBox(NULL, L"BindGameInputは使わないで欲しいっていったじゃん！！泣", L"泣いてる", 0);
 			return;
 		}
 		_pGameInput = setGameInput;
+	}
+
+	/// <summary>
+/// 【おねがい】この関数は使わないで！
+/// </summary>
+/// <param name="setPBitmapArt">すでに作者が必要な機能をセット済み</param>
+	static void BindGameSound(GameSound* setGameSound)
+	{
+		if (_pGameSound)
+		{
+			MessageBox(NULL, L"BindGameSoundは使わないで欲しいっていったじゃん！！泣", L"泣いてる", 0);
+			return;
+		}
+		_pGameSound = setGameSound;
 	}
 };

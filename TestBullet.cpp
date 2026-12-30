@@ -1,12 +1,12 @@
 #include "TestBullet.h"
+#include "GameSound.h"
 
 GameObject* TestBullet::Clone(Transform initTransform)
 {
     //自分自身を引数に渡してコピー
     GameObject* maked = new TestBullet(*this);
-
+    _pGameSound->PlaySoundSE(SE_Keys::SE_0);
     maked->transform.position = initTransform.position;
-
     return maked;
 }
 

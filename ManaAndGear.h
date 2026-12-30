@@ -1,12 +1,13 @@
 #pragma once
+
+//わしのクラス
+#include "MemoryLeaksNotice.h"
+
 #include <windows.h>
 #include <d2d1.h>
 #include <wincodec.h> //デコード、pngとか画像ファイルを扱うのに必要らしい
 #include <windowsx.h>
 
-#define _CRTDBG_MAP_ALLOC
-#include <stdlib.h>
-#include <crtdbg.h>
 #include <xaudio2.h>
 
 //わしのクラス
@@ -28,7 +29,7 @@
 //【外部のライブラリを使用】
 #pragma comment(lib, "d2d1.lib")            //描画ライブラリ
 #pragma comment(lib, "windowscodecs.lib")   //画像デコードライブラリ
-#pragma comment(lib,"xaudio2.lib")          //音を鳴らすためのライブラリ
+#pragma comment(lib, "xaudio2.lib")         //音を鳴らすためのライブラリ
 
 
 //ユーザーに書いてもらう（名前好き放題バージョン）
@@ -52,6 +53,8 @@ namespace ManaAndGear
     //1. 2.とかついてんのはAI、この口調が自分で書いたやつ
 
     //デストラクタの順番は最初にコンストラクタが呼ばれたものが最後に呼ばれるのでこの順番が大事
+
+    MemoryLeaksNotice _memoryLeaksNotice;
     COMRelease _componentRelease;
     BitmapArt  _bitmapArt;
     GameInput _gameInput;
@@ -139,10 +142,10 @@ const static void Render()
     pRenderTarget->EndDraw();
 }
 
+
 // ウィンドウプロシージャ
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-  
     isMouseLeftClick = false;
 
     switch (uMsg)
@@ -187,16 +190,17 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LPWSTR lpCmdLine, _In_ int nCmdShow)
 {
     //=====メモリリーク検知の設定======
+    /*
 #ifdef _DEBUG
     _CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 #endif 
 
+    std::atexit(CheckMemoryLeaks);
+    */
+    //=====メモリリーク検知の設定======
     D2D1_FACTORY_OPTIONS factoryOptions = {};
-
     //詳細にデバッグログを出す設定
     factoryOptions.debugLevel = D2D1_DEBUG_LEVEL_INFORMATION;
-    //=====メモリリーク検知の設定======
-
     // 1. Direct2D ファクトリの作成　　　　　　　　　　　↓デバッグ出るように設定
     D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, factoryOptions, &pFactory);
     _componentRelease.AddReleaseTarget(pFactory);
@@ -222,6 +226,8 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
         WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, 1400, 600,
         nullptr, nullptr, hInstance, nullptr
     );
+
+
 
     if (!hwnd) { FatalError(L"hwndが上手く作られなかった"); }
 
@@ -335,6 +341,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
     //ゲームオブジェクトクラスの共有ポインタ変数にアドレスをセットする
     GameObject::BindBitMapArt(&_bitmapArt);
     GameObject::BindGameInput(&_gameInput);
+    GameObject::BindGameSound(&_gameSound);
 
 
     //以下ユーザー側の処理を行う
@@ -351,36 +358,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
             TranslateMessage(&msg);
             DispatchMessage(&msg);
         }
-
-        //空白入ってたらしく「予期せぬトークンです」って言われたWWWWWWWWこんなこともあるんや
-
-        // キー入力状態の取得と移動計算  左端のビットを見て「今押されているか」を見るらしいよ
-        //一応、右端のビットで「押された瞬間」を取れるみたいだけど危ないらしい。まーそれは自作できるからおｋ
-
-        //position.x += dir.x * playerSpeed;
-        //position.y += dir.y * playerSpeed;
-
-        //constexpr float artWidth = 256.0f;
-
-        //if (pRenderTarget)
-        //{
-        //    D2D1_SIZE_F clientSize = pRenderTarget->GetSize();
-
-        //    if (position.x + artWidth > clientSize.width)
-        //    {
-        //        position.x = clientSize.width - artWidth;
-        //        dir.x = dir.x * -1.0f;
-        //    }
-        //    else if (position.x < 0.0f)
-        //    {
-        //        position.x = 0.0f;
-        //        dir.x = dir.x * -1.0f;
-        //    }
-
-        //    //公式サイト見たら分かるけどA~Zは大文字かつシングルクオーテーションで囲まないと使えない
-        //    if (GetAsyncKeyState('W')) { position.y -= playerSpeed; }
-        //    if (GetAsyncKeyState('S')) { position.y += playerSpeed; }
-        //}
+        
         if (pRenderTarget)
         {
             pRenderTarget->BeginDraw();
@@ -388,11 +366,13 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
         }
 
         _time.StartFrame();
+
         float elapsedTime = _time.GetDeltaTime();
         _gameInput.MouseUpdate(mouseX, mouseY, isMouseLeftClick);
         UserUpdate(elapsedTime);
         GameObjectManager::GetInstance().Update();
         GameObjectManager::GetInstance().Draw();
+        _gameSound.Update();
         UserUI_Update(elapsedTime);
 
         _time.EndFrame();
@@ -402,9 +382,11 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
     }
 
     UserEnd();
-    _bitmapArt.AllArtRelease();
+    //_bitmapArt.AllArtRelease();
     _componentRelease.AllRelease();
     CoUninitialize();
     // 7. リソースの解放(COMReleaseデストラクタで自動で行われる)
+
+  
     return 0;
 }
